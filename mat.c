@@ -1,4 +1,5 @@
 #include "mat.h"
+#include "common.h"
 #include <stdio.h>
 #include <stdlib.h>
 
@@ -11,7 +12,7 @@ Mat mat_init(size_t vec_len, size_t vec_count, float value) {
   return (Mat){.vec_count = vec_count, .vec_length = vec_len, .item = items};
 }
 
-MatMulErr mat_multiply(Mat *out, Mat left, Mat right) {
+MatErr mat_multiply(Mat *out, Mat left, Mat right) {
   if (left.vec_count != right.vec_length) {
     out->vec_length = 0;
     out->vec_count = 0;
@@ -24,6 +25,7 @@ MatMulErr mat_multiply(Mat *out, Mat left, Mat right) {
   size_t out_item_len = out->vec_count * out->vec_length;
   out->item = malloc(out_item_len * sizeof(float));
 
+  DBG(out_item_len, %zu);
   for (int i = 0; i < out_item_len; i++) {
     int mat_row = i % out->vec_length;
     int mat_col = i / out->vec_length;
@@ -37,6 +39,29 @@ MatMulErr mat_multiply(Mat *out, Mat left, Mat right) {
   }
 
   return STATUS_OK;
+}
+
+MatErr mat_add(Mat *out, Mat left, Mat right) {
+  if (left.vec_count != right.vec_count ||
+      left.vec_length != right.vec_length) {
+    printf("gagal?\n");
+    *out = MAT_ZERO;
+    return STATUS_SIZE_ERR;
+  }
+
+  *out = mat_init(left.vec_length, left.vec_count, 0.0);
+
+  for (int i = 0; i < out->vec_count * out->vec_length; i++) {
+    out->item[i] = left.item[i] + right.item[i];
+  }
+
+  return STATUS_OK;
+}
+
+void mat_relu(Mat *mat) {
+  for (int i = 0; i < mat->vec_count * mat->vec_length; i++) {
+    mat->item[i] = 0 ? mat->item[i] < 0 : mat->item[i];
+  }
 }
 
 void mat_print(Mat mat) {
