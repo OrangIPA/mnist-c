@@ -5,57 +5,11 @@
 #include <stdlib.h>
 
 #include "mat.h"
+#include "neuron.h"
 
 static inline uint32_t bswap32(uint32_t u) {
   return ((u & 0x000000FFu) << 24) | ((u & 0x0000FF00u) << 8) |
          ((u & 0x00FF0000u) >> 8) | ((u & 0xFF000000u) >> 24);
-}
-
-int forward_pass(Mat *out, Mat input, Mat first_weights, Mat first_biases,
-                 Mat second_weights, Mat second_biases, Mat output_weights) {
-  Mat first_layer_weights;
-  if (mat_multiply(&first_layer_weights, first_weights, input) != STATUS_OK) {
-    *out = MAT_ZERO;
-    return -1;
-  }
-
-  Mat first_layer_biases;
-  if (mat_add(&first_layer_biases, first_layer_weights, first_biases) !=
-      STATUS_OK) {
-    *out = MAT_ZERO;
-    return -1;
-  }
-  mat_relu(&first_layer_biases);
-
-  Mat second_layer_weights;
-  if (mat_multiply(&second_layer_weights, second_weights, first_layer_biases) !=
-      STATUS_OK) {
-    *out = MAT_ZERO;
-    return -1;
-  }
-
-  Mat second_layer_biases;
-  if (mat_add(&second_layer_biases, second_layer_weights, second_biases) !=
-      STATUS_OK) {
-    *out = MAT_ZERO;
-    return -1;
-  }
-  mat_relu(&second_layer_biases);
-
-  Mat last_layer_weights;
-  if (mat_multiply(&last_layer_weights, output_weights, second_layer_biases) !=
-      STATUS_OK) {
-    *out = MAT_ZERO;
-    return -1;
-  }
-
-  free(first_layer_weights.item);
-  free(first_layer_biases.item);
-  free(second_layer_weights.item);
-  free(second_layer_biases.item);
-
-  *out = last_layer_weights;
-  return 0;
 }
 
 int main() {
@@ -100,8 +54,9 @@ int main() {
   MAT_RAND(output_weights, 10 * 16);
 
   Mat output_layer;
-  forward_pass(&output_layer, input_layer, first_weights, first_biases,
-               second_weights, second_biases, output_weights);
+  forward_pass(&output_layer, input_layer,
+               (Params){first_weights, first_biases, second_weights,
+                        second_biases, output_weights});
   mat_print(output_layer);
 
   return 0;

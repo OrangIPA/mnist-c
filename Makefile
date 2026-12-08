@@ -1,6 +1,6 @@
 CC = gcc
 BUILD = dist
-SRCS = main.c mat.c
+SRCS = main.c mat.c neuron.c
 
 .PHONY: run clean dev
 
