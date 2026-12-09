@@ -23,5 +23,6 @@ MatErr mat_multiply(Mat *out, Mat left, Mat right);
 MatErr mat_add(Mat *out, Mat left, Mat right);
 void mat_relu(Mat *mat);
 void mat_print(Mat mat);
+int mat_softmax(Mat *mat);
 
 #endif

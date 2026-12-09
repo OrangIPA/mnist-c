@@ -13,6 +13,6 @@ typedef struct {
 
 int forward_pass(Mat *out, Mat input, Params params);
 
-int loss();
+float loss(Params params, Mat* inputs, Mat* labels, size_t count);
 
 #endif

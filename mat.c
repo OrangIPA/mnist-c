@@ -1,5 +1,4 @@
 #include "mat.h"
-#include "common.h"
 #include <stdio.h>
 #include <stdlib.h>
 
@@ -25,7 +24,6 @@ MatErr mat_multiply(Mat *out, Mat left, Mat right) {
   size_t out_item_len = out->vec_count * out->vec_length;
   out->item = malloc(out_item_len * sizeof(float));
 
-  DBG(out_item_len, %zu);
   for (int i = 0; i < out_item_len; i++) {
     int mat_row = i % out->vec_length;
     int mat_col = i / out->vec_length;
@@ -73,4 +71,19 @@ void mat_print(Mat mat) {
     }
     printf("]\n");
   }
+}
+
+int mat_softmax(Mat *mat) {
+  if (mat->vec_count != 1)
+    return -1;
+
+  float sum = 0;
+  for (int i = 0; i < mat->vec_length; i++) {
+    sum += mat->item[i];
+  }
+
+  for (int i = 0; i < mat->vec_length; i++) {
+    mat->item[i] /= sum;
+  }
+  return -1;
 }
