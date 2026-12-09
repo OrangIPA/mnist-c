@@ -1,23 +1,35 @@
 CC = gcc
 BUILD = dist
-SRCS = main.c mat.c neuron.c
+SRCS = mat.c neuron.c
 
-.PHONY: run clean dev
+.PHONY: irun idev trun tdev clean
 
 $(BUILD):
 	mkdir -p $(BUILD)
 
-$(BUILD)/main: $(SRCS) $(BUILD)
-	$(CC) $(SRCS) -I./include -L./vendor/raylib -lraylib -lm -lX11 -o $(BUILD)/main
+$(BUILD)/inference: inference.c $(SRCS) $(BUILD)
+	$(CC) inference.c $(SRCS) -I./include -L./vendor/raylib -lraylib -lm -lX11 -o $(BUILD)/inference
 
-$(BUILD)/main-dev: $(SRCS) $(BUILD)
-	$(CC) $(SRCS) -I./include -L./vendor/raylib -lraylib -lm -lX11 -o $(BUILD)/main-dev -g -O0
+$(BUILD)/inference-dev: inference.c $(SRCS) $(BUILD)
+	$(CC) inference.c $(SRCS) -I./include -L./vendor/raylib -lraylib -lm -lX11 -o $(BUILD)/inference-dev -g -O0
 
-run: $(BUILD)/main
-	./$(BUILD)/main
+irun: $(BUILD)/inference
+	./$(BUILD)/inference
 
-dev: $(BUILD)/main-dev
-	gdb ./$(BUILD)/main-dev
+idev: $(BUILD)/inference-dev
+	gdb ./$(BUILD)/inference-dev
+
+$(BUILD)/training: training.c $(SRCS) $(BUILD)
+	$(CC) training.c $(SRCS) -I./include -L./vendor/raylib -lraylib -lm -lX11 -o $(BUILD)/training
+
+$(BUILD)/main-dev: training.c $(SRCS) $(BUILD)
+	$(CC) training.c $(SRCS) -I./include -L./vendor/raylib -lraylib -lm -lX11 -o $(BUILD)/training-dev -g -O0
+
+trun: $(BUILD)/training
+	./$(BUILD)/training
+
+tdev: $(BUILD)/training-dev
+	gdb ./$(BUILD)/training-dev
 
 clean: $(BUILD)
 	rm -rf $(BUILD)
