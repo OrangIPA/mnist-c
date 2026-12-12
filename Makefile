@@ -1,6 +1,6 @@
 CC = gcc
 BUILD = dist
-SRCS = mat.c neuron.c
+SRCS = mat.c neuron.c saves.c
 
 .PHONY: irun idev trun tdev clean
 

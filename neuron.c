@@ -3,7 +3,7 @@
 #include <stdlib.h>
 #include <assert.h>
 
-int forward_pass(Mat *out, Mat input, Params params) {
+int forward_pass(Mat *out, Mat input, Params params) { // TODO: also return activations
   Mat first_layer_weights;
   if (mat_multiply(&first_layer_weights, params.first_weights, input) !=
       STATUS_OK) {
