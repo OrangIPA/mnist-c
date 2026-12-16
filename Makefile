@@ -22,7 +22,7 @@ idev: $(BUILD)/inference-dev
 $(BUILD)/training: training.c $(SRCS) $(BUILD)
 	$(CC) training.c $(SRCS) -I./include -L./vendor/raylib -lraylib -lm -lX11 -o $(BUILD)/training
 
-$(BUILD)/main-dev: training.c $(SRCS) $(BUILD)
+$(BUILD)/training-dev: training.c $(SRCS) $(BUILD)
 	$(CC) training.c $(SRCS) -I./include -L./vendor/raylib -lraylib -lm -lX11 -o $(BUILD)/training-dev -g -O0
 
 trun: $(BUILD)/training

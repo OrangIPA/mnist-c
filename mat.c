@@ -1,6 +1,8 @@
 #include "mat.h"
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
+#include <math.h>
 
 Mat mat_init(size_t vec_len, size_t vec_count, float value) {
   size_t len = vec_count * vec_len;
@@ -9,6 +11,13 @@ Mat mat_init(size_t vec_len, size_t vec_count, float value) {
     items[i] = value;
   }
   return (Mat){.vec_count = vec_count, .vec_length = vec_len, .item = items};
+}
+
+Mat mat_dup(Mat m) {
+    Mat dup = mat_init(m.vec_length, m.vec_count, 0.0);
+    dup.item = calloc(m.vec_length * m.vec_count, sizeof(float));
+    memcpy(dup.item, m.item, m.vec_length * m.vec_count);
+    return dup;
 }
 
 MatErr mat_multiply(Mat *out, Mat left, Mat right) {
@@ -42,7 +51,6 @@ MatErr mat_multiply(Mat *out, Mat left, Mat right) {
 MatErr mat_add(Mat *out, Mat left, Mat right) {
   if (left.vec_count != right.vec_count ||
       left.vec_length != right.vec_length) {
-    printf("gagal?\n");
     *out = MAT_ZERO;
     return STATUS_SIZE_ERR;
   }
@@ -79,11 +87,19 @@ int mat_softmax(Mat *mat) {
 
   float sum = 0;
   for (int i = 0; i < mat->vec_length; i++) {
-    sum += mat->item[i];
+    sum += exp((double) mat->item[i] - mat_max(*mat));
   }
 
   for (int i = 0; i < mat->vec_length; i++) {
-    mat->item[i] /= sum;
+    mat->item[i] = exp(mat->item[i] - mat_max(*mat)) / sum;
   }
   return -1;
+}
+
+float mat_max(Mat mat) {
+    float max = mat.item[0];
+    for (int i = 1; i < mat.vec_count * mat.vec_length; i++) {
+        max = max > mat.item[i] ? mat.item[i] : max;
+    }
+    return max;
 }

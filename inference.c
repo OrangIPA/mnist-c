@@ -60,13 +60,13 @@ int main() {
   params.output_weights = mat_init(10, 16, 0.0);
   MAT_RAND(params.output_weights, 10 * 16);
 
-  Mat output_layer;
-  forward_pass(&output_layer, input_layer[0],
+  Activations inference_res;
+  forward_pass(&inference_res, input_layer[0],
                (Params){params.first_weights, params.first_biases,
                         params.second_weights, params.second_biases,
                         params.output_weights});
 
-  mat_print(output_layer);
+  mat_print(inference_res.output_layer);
 
   uint32_t label_header[2];
   fread(label_header, 4, 2, labels_fd);

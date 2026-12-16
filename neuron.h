@@ -11,7 +11,14 @@ typedef struct {
     Mat output_weights;
 } Params;
 
-int forward_pass(Mat *out, Mat input, Params params);
+typedef struct {
+    Mat first_layer;
+    Mat second_layer;
+    Mat second_layer_pre;
+    Mat output_layer;
+} Activations;
+
+int forward_pass(Activations *out, Mat input, Params params);
 
 float loss(Params params, Mat* inputs, Mat* labels, size_t count);
 
