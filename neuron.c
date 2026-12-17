@@ -1,10 +1,11 @@
 #include "neuron.h"
 #include "mat.h"
 #include <assert.h>
+#include <stdbool.h>
+#include <stdio.h>
 #include <stdlib.h>
 
-int forward_pass(Activations *out, Mat input,
-                 Params params) {
+int forward_pass(Activations *out, Mat input, Params params) {
   Mat first_layer_weights;
   if (mat_multiply(&first_layer_weights, params.first_weights, input) !=
       STATUS_OK) {
@@ -63,4 +64,48 @@ float loss(Params params, Mat *inputs, Mat *labels, size_t count) {
     }
   }
   return acc / count;
+}
+
+int backprop_step(Params *params, Mat *images, Mat *labels, size_t count) {
+  Mat step_acc = mat_init(params->output_weights.vec_length,
+                          params->output_weights.vec_count, 0.0);
+  float l = loss(*params, images, labels, IMAGES_TO_PULL);
+  for (int image_number = 0; image_number < IMAGES_TO_PULL; image_number++) {
+    Activations activations;
+    forward_pass(&activations, images[image_number], *params);
+
+    Mat output_weight_step = mat_init(params->output_weights.vec_length,
+                                      params->output_weights.vec_count, 0.0);
+    for (int k = 0; k < output_weight_step.vec_count; k++) {
+      for (int j = 0; j < output_weight_step.vec_length; j++) {
+        int idx = k * output_weight_step.vec_length + j;
+
+        // derivative magic voodoo
+        output_weight_step.item[idx] =
+            2 *
+            (activations.output_layer.item[j] - labels[image_number].item[j]) *
+            activations.output_layer.item[j] *
+            (1 - activations.output_layer.item[j]) *
+            activations.second_layer.item[k];
+      }
+    }
+
+    for (int ii = 0; ii < step_acc.vec_count * step_acc.vec_length; ii++) {
+      step_acc.item[ii] += output_weight_step.item[ii];
+    }
+
+    free(output_weight_step.item);
+    free(activations.first_layer.item);
+    free(activations.second_layer.item);
+    free(activations.second_layer_pre.item);
+    free(activations.output_layer.item);
+  }
+
+  for (int ii = 0; ii < step_acc.vec_count * step_acc.vec_length; ii++) {
+    step_acc.item[ii] /= IMAGES_TO_PULL;
+    params->output_weights.item[ii] -= (step_acc.item[ii] * 0.001);
+  }
+
+  free(step_acc.item);
+  return 0;
 }

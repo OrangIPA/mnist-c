@@ -2,6 +2,9 @@
 #define NEURON_H
 
 #include "mat.h"
+#include <stddef.h>
+
+#define IMAGES_TO_PULL 60000
 
 typedef struct {
     Mat first_weights;
@@ -21,5 +24,7 @@ typedef struct {
 int forward_pass(Activations *out, Mat input, Params params);
 
 float loss(Params params, Mat* inputs, Mat* labels, size_t count);
+
+int backprop_step(Params *params, Mat *images, Mat *labels, size_t count);
 
 #endif

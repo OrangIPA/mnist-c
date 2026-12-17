@@ -1,11 +1,11 @@
 #include "mat.h"
 #include "neuron.h"
 #include "saves.h"
+#include <stdbool.h>
 #include <stddef.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
-#include <stdbool.h>
 
 static inline uint32_t bswap32(uint32_t u) {
   return ((u & 0x000000FFu) << 24) | ((u & 0x0000FF00u) << 8) |
@@ -28,7 +28,6 @@ int main() {
   uint32_t label_magic = bswap32(label_header[0]);
   uint32_t label_count = bswap32(label_header[1]);
 
-#define IMAGES_TO_PULL 60000
   Mat *images = calloc(sizeof(Mat), IMAGES_TO_PULL);
   uint8_t *image_buf = calloc(input_length, 1);
   for (int i = 0; i < IMAGES_TO_PULL; i++) {
@@ -62,50 +61,10 @@ int main() {
   MAT_RAND(params.second_biases, 16);
   MAT_RAND(params.output_weights, 10 * 16);
 
-  for (int step_iter = 0; true; step_iter++) {
-    Mat step_acc = mat_init(params.output_weights.vec_length,
-                            params.output_weights.vec_count, 0.0);
-    float l = loss(params, images, labels, IMAGES_TO_PULL);
-    printf("step %d loss: %f\n", step_iter, l);
-    for (int image_number = 0; image_number < IMAGES_TO_PULL; image_number++) {
-      Activations activations;
-      forward_pass(&activations, images[image_number], params);
-
-      Mat output_weight_step = mat_init(params.output_weights.vec_length,
-                                        params.output_weights.vec_count, 0.0);
-      for (int k = 0; k < output_weight_step.vec_count; k++) {
-        for (int j = 0; j < output_weight_step.vec_length; j++) {
-          int idx = k * output_weight_step.vec_length + j;
-
-          output_weight_step.item[idx] =
-              2 *
-              (activations.output_layer.item[j] -
-               labels[image_number].item[j]) *
-              activations.output_layer.item[j] *
-              (1 - activations.output_layer.item[j]) *
-              activations.second_layer.item[k];
-        }
-      }
-
-      for (int ii = 0; ii < step_acc.vec_count * step_acc.vec_length; ii++) {
-        step_acc.item[ii] += output_weight_step.item[ii];
-      }
-
-      free(output_weight_step.item);
-      free(activations.first_layer.item);
-      free(activations.second_layer.item);
-      free(activations.second_layer_pre.item);
-      free(activations.output_layer.item);
-    }
-
-    for (int ii = 0; ii < step_acc.vec_count * step_acc.vec_length; ii++) {
-      step_acc.item[ii] /= IMAGES_TO_PULL;
-      params.output_weights.item[ii] -= (step_acc.item[ii] * 0.001);
-    }
-
-    free(step_acc.item);
-
-    save(params, "params.w");
+  for (int i = 0; true; i++) {
+    backprop_step(&params, images, labels, 60000);
+    float l = loss(params, images, labels, 60000);
+    printf("loss: %f\n", l);
   }
 
   return 0;
