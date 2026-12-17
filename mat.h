@@ -19,6 +19,7 @@ typedef struct {
 #define MAT_ZERO (Mat) {.vec_count = 0, .vec_length = 0, .item = NULL};
 
 Mat mat_init(size_t vec_len, size_t vec_count, float value);
+void mat_deinit(Mat mat);
 Mat mat_dup(Mat m);
 MatErr mat_multiply(Mat *out, Mat left, Mat right);
 MatErr mat_add(Mat *out, Mat left, Mat right);

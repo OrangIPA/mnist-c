@@ -2,8 +2,34 @@
 #include "mat.h"
 #include <assert.h>
 #include <stdbool.h>
+#include <stddef.h>
 #include <stdio.h>
 #include <stdlib.h>
+
+Params params_init_rand(size_t input_length) {
+  Params params;
+  params.first_weights = mat_init(16, input_length, 0.0);
+  params.first_biases = mat_init(16, 1, 0.0);
+  params.second_weights = mat_init(16, 16, 0.0);
+  params.second_biases = mat_init(16, 1, 0.0);
+  params.output_weights = mat_init(10, 16, 0.0);
+
+  srand(1);
+  MAT_RAND(params.first_weights, 16 * input_length);
+  MAT_RAND(params.first_biases, 16);
+  MAT_RAND(params.second_weights, 16 * 16);
+  MAT_RAND(params.second_biases, 16);
+  MAT_RAND(params.output_weights, 10 * 16);
+
+  return params;
+}
+
+void activations_deinit(Activations activations) {
+    mat_deinit(activations.first_layer);
+    mat_deinit(activations.second_layer);
+    mat_deinit(activations.second_layer_pre);
+    mat_deinit(activations.output_layer);
+}
 
 int forward_pass(Activations *out, Mat input, Params params) {
   Mat first_layer_weights;
@@ -43,8 +69,8 @@ int forward_pass(Activations *out, Mat input, Params params) {
 
   mat_softmax(&last_layer_weights);
 
-  free(second_layer_weights.item);
-  free(first_layer_weights.item);
+  mat_deinit(second_layer_weights);
+  mat_deinit(first_layer_weights);
 
   out->output_layer = last_layer_weights;
   return 0;
@@ -94,11 +120,8 @@ int backprop_step(Params *params, Mat *images, Mat *labels, size_t count) {
       step_acc.item[ii] += output_weight_step.item[ii];
     }
 
-    free(output_weight_step.item);
-    free(activations.first_layer.item);
-    free(activations.second_layer.item);
-    free(activations.second_layer_pre.item);
-    free(activations.output_layer.item);
+    mat_deinit(output_weight_step);
+    activations_deinit(activations);
   }
 
   for (int ii = 0; ii < step_acc.vec_count * step_acc.vec_length; ii++) {
@@ -106,6 +129,6 @@ int backprop_step(Params *params, Mat *images, Mat *labels, size_t count) {
     params->output_weights.item[ii] -= (step_acc.item[ii] * 0.001);
   }
 
-  free(step_acc.item);
+  mat_deinit(step_acc);
   return 0;
 }

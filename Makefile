@@ -20,7 +20,7 @@ idev: $(BUILD)/inference-dev
 	gdb ./$(BUILD)/inference-dev
 
 $(BUILD)/training: training.c $(SRCS) $(BUILD)
-	$(CC) training.c $(SRCS) -I./include -L./vendor/raylib -lraylib -lm -lX11 -o $(BUILD)/training
+	$(CC) training.c $(SRCS) -O3 -I./include -L./vendor/raylib -lraylib -lm -lX11 -o $(BUILD)/training
 
 $(BUILD)/training-dev: training.c $(SRCS) $(BUILD)
 	$(CC) training.c $(SRCS) -I./include -L./vendor/raylib -lraylib -lm -lX11 -o $(BUILD)/training-dev -g -O0

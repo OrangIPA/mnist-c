@@ -13,6 +13,13 @@ Mat mat_init(size_t vec_len, size_t vec_count, float value) {
   return (Mat){.vec_count = vec_count, .vec_length = vec_len, .item = items};
 }
 
+void mat_deinit(Mat mat) {
+    free(mat.item);
+    mat.item = NULL;
+    mat.vec_count = 0;
+    mat.vec_length = 0;
+}
+
 Mat mat_dup(Mat m) {
     Mat dup = mat_init(m.vec_length, m.vec_count, 0.0);
     dup.item = calloc(m.vec_length * m.vec_count, sizeof(float));

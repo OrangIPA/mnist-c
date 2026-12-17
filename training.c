@@ -1,6 +1,5 @@
 #include "mat.h"
 #include "neuron.h"
-#include "saves.h"
 #include <stdbool.h>
 #include <stddef.h>
 #include <stdint.h>
@@ -47,19 +46,7 @@ int main() {
     labels[i].item[labels_buf[i]] = 1.0;
   }
 
-  Params params;
-  params.first_weights = mat_init(16, input_length, 0.0);
-  params.first_biases = mat_init(16, 1, 0.0);
-  params.second_weights = mat_init(16, 16, 0.0);
-  params.second_biases = mat_init(16, 1, 0.0);
-  params.output_weights = mat_init(10, 16, 0.0);
-
-  srand(10);
-  MAT_RAND(params.first_weights, 16 * input_length);
-  MAT_RAND(params.first_biases, 16);
-  MAT_RAND(params.second_weights, 16 * 16);
-  MAT_RAND(params.second_biases, 16);
-  MAT_RAND(params.output_weights, 10 * 16);
+  Params params = params_init_rand(input_length);
 
   for (int i = 0; true; i++) {
     backprop_step(&params, images, labels, 60000);

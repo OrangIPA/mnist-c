@@ -21,10 +21,11 @@ typedef struct {
     Mat output_layer;
 } Activations;
 
+Params params_init_rand(size_t input_length);
+void params_deinit(Params params);
+void activations_deinit(Activations activations);
 int forward_pass(Activations *out, Mat input, Params params);
-
-float loss(Params params, Mat* inputs, Mat* labels, size_t count);
-
 int backprop_step(Params *params, Mat *images, Mat *labels, size_t count);
+float loss(Params params, Mat* inputs, Mat* labels, size_t count);
 
 #endif
